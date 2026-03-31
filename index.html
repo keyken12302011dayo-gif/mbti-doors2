@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTIの4つの扉</title>
+<style>
+  :root {
+    --primary: #6C63FF;
+    --primary-light: #EEF0FF;
+    --secondary: #FF6584;
+    --accent: #43CFBE;
+    --bg: #F8F9FF;
+    --card: #FFFFFF;
+    --text: #2D2D2D;
+    --text-sub: #6B6B7B;
+    --border: #E4E6F0;
+    --shadow: 0 4px 20px rgba(108,99,255,0.10);
+    --radius: 18px;
+    --radius-sm: 10px;
+
+    --e-color: #FF8C42;
+    --i-color: #6C63FF;
+    --s-color: #43CFBE;
+    --n-color: #9B59B6;
+    --t-color: #2980B9;
+    --f-color: #E74C8B;
+    --j-color: #27AE60;
+    --p-color: #E67E22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ===== LAYOUT ===== */
+  .page { display: none; min-height: 100vh; padding-bottom: 40px; }
+  .page.active { display: block; }
+
+  .container { max-width: 540px; margin: 0 auto; padding: 0 18px; }
+
+  /* ===== HEADER / PROGRESS ===== */
+  .app-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header-inner {
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-logo {
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    flex-shrink: 0;
+  }
+  .step-indicator {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.4s ease;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 48px 18px 36px;
+  }
+  .hero-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 36px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--text-sub);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 20px; }
+
+  /* ===== DOOR HEADER ===== */
+  .door-header {
+    padding: 36px 18px 28px;
+    text-align: center;
+  }
+  .door-badge {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .door-title {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .door-subtitle {
+    font-size: 15px;
+    color: var(--text-sub);
+  }
+
+  /* ===== TYPE COMPARISON ===== */
+  .type-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .type-box {
+    border-radius: var(--radius-sm);
+    padding: 18px 14px;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  .type-box .type-letter {
+    font-size: 36px;
+    font-weight: 900;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .type-box .type-name {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+  .type-box .type-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  /* Type colors */
+  .type-e { background: #FFF4EC; border-color: #FFD4B0; color: #8B4500; }
+  .type-e .type-letter { color: var(--e-color); }
+  .type-i { background: #EEF0FF; border-color: #C4C7FF; color: #2D0080; }
+  .type-i .type-letter { color: var(--i-color); }
+  .type-s { background: #E8FBF9; border-color: #A8EEE8; color: #005A53; }
+  .type-s .type-letter { color: var(--s-color); }
+  .type-n { background: #F4ECFF; border-color: #D9B8FF; color: #4A0080; }
+  .type-n .type-letter { color: var(--n-color); }
+  .type-t { background: #E8F4FF; border-color: #A8D4FF; color: #003D6B; }
+  .type-t .type-letter { color: var(--t-color); }
+  .type-f { background: #FEE8F2; border-color: #FDB8D8; color: #7A003E; }
+  .type-f .type-letter { color: var(--f-color); }
+  .type-j { background: #E8FAF0; border-color: #A8E6C0; color: #004D23; }
+  .type-j .type-letter { color: var(--j-color); }
+  .type-p { background: #FFF1E0; border-color: #FFD090; color: #6B3A00; }
+  .type-p .type-letter { color: var(--p-color); }
+
+  /* ===== MISCONCEPTION ===== */
+  .misconception {
+    background: #FFF8E1;
+    border-left: 4px solid #FFC107;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .misconception .mis-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #E65100;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .misconception p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #5D4037;
+  }
+
+  /* ===== MINI QUESTIONS ===== */
+  .question-section { margin-bottom: 16px; }
+  .question-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .question-item {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .question-item:hover { border-color: var(--primary); background: var(--primary-light); }
+  .question-item.selected-a { border-color: #6C63FF; background: #EEF0FF; }
+  .question-item.selected-b { border-color: #43CFBE; background: #E8FBF9; }
+  .question-item .q-radio {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .question-item.selected-a .q-radio,
+  .question-item.selected-b .q-radio {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  .question-item.selected-a .q-radio::after,
+  .question-item.selected-b .q-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+  }
+  .question-item .q-text { font-size: 14px; line-height: 1.5; flex: 1; }
+  .question-item .q-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .q-tag-a { background: #EEF0FF; color: var(--primary); }
+  .q-tag-b { background: #E8FBF9; color: #00897B; }
+
+  /* ===== SUMMARY CARD ===== */
+  .summary-card {
+    background: linear-gradient(135deg, var(--primary-light), #E8FBF9);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .summary-card .sum-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .summary-lines { list-style: none; }
+  .summary-lines li {
+    font-size: 14px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(108,99,255,0.2);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .summary-lines li:last-child { border-bottom: none; }
+  .summary-lines li::before { content: '✦'; color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+
+  /* ===== PROVISIONAL CHOICE ===== */
+  .choice-section { margin-bottom: 16px; }
+  .choice-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .choice-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .choice-btn .btn-letter {
+    font-size: 22px;
+    font-weight: 900;
+  }
+  .choice-btn .btn-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .choice-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .choice-btn.selected {
+    border-color: currentColor;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .choice-btn.selected .btn-check {
+    background: currentColor;
+    border-color: currentColor;
+    color: white;
+  }
+  .choice-btn.selected .btn-check::after { content: '✓'; }
+
+  .btn-i { color: var(--i-color); }
+  .btn-i.selected { background: #EEF0FF; }
+  .btn-e { color: var(--e-color); }
+  .btn-e.selected { background: #FFF4EC; }
+  .btn-s { color: var(--s-color); }
+  .btn-s.selected { background: #E8FBF9; }
+  .btn-n { color: var(--n-color); }
+  .btn-n.selected { background: #F4ECFF; }
+  .btn-t { color: var(--t-color); }
+  .btn-t.selected { background: #E8F4FF; }
+  .btn-f { color: var(--f-color); }
+  .btn-f.selected { background: #FEE8F2; }
+  .btn-j { color: var(--j-color); }
+  .btn-j.selected { background: #E8FAF0; }
+  .btn-p { color: var(--p-color); }
+  .btn-p.selected { background: #FFF1E0; }
+  .btn-undecided { color: var(--text-sub); }
+  .btn-undecided.selected { background: #F5F5F5; }
+
+  /* ===== NAVIGATION ===== */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    padding: 20px 18px 0;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .nav-btn-prev {
+    background: var(--card);
+    color: var(--text-sub);
+    border: 2px solid var(--border);
+  }
+  .nav-btn-prev:hover { background: var(--bg); }
+  .nav-btn-next {
+    background: linear-gradient(135deg, var(--primary), #8B85FF);
+    color: white;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.35);
+  }
+  .nav-btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.45); }
+  .nav-btn-next:active { transform: translateY(0); }
+  .nav-btn-single {
+    flex: 1;
+    background: linear-gradient(135deg, var(--primary), #8B85FF);
+    color: white;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.35);
+  }
+
+  /* ===== ACCORDION ===== */
+  .accordion {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    padding: 16px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    user-select: none;
+  }
+  .accordion-header:hover { background: var(--bg); }
+  .accordion-arrow {
+    transition: transform 0.3s;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .accordion.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  .accordion.open .accordion-body { max-height: 600px; }
+  .accordion-inner {
+    padding: 4px 18px 18px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-sub);
+  }
+  .accordion-inner p + p { margin-top: 10px; }
+
+  /* ===== TOP PAGE ===== */
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .step-list {
+    list-style: none;
+    counter-reset: steps;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .step-item {
+    counter-increment: steps;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 14px;
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ===== GUIDE PAGE ===== */
+  .guide-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .guide-item:last-child { border-bottom: none; }
+  .guide-num {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .guide-text { flex: 1; }
+  .guide-text strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .guide-text span { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
+
+  /* ===== SUMMARY PAGE ===== */
+  .result-display {
+    text-align: center;
+    padding: 28px 24px;
+    background: linear-gradient(135deg, #EEF0FF, #E8FBF9);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .result-type {
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .result-label {
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.7;
+  }
+  .result-axes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .result-axis {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .result-axis .ax-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .result-axis .ax-value {
+    font-size: 28px;
+    font-weight: 900;
+  }
+  .result-axis .ax-name {
+    font-size: 12px;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .caution-card {
+    background: #FFF8E1;
+    border: 1px solid #FFECB3;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .caution-card .cau-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #E65100;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .caution-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: #5D4037;
+    line-height: 1.8;
+  }
+  .caution-card ul li::before { content: '• '; color: #E65100; }
+  .next-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 18px;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .next-btn {
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+  }
+  .next-btn:hover { transform: translateY(-1px); }
+  .next-btn-primary {
+    background: linear-gradient(135deg, var(--primary), #8B85FF);
+    color: white;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.35);
+  }
+  .next-btn-secondary {
+    background: linear-gradient(135deg, var(--accent), #2BBFAD);
+    color: white;
+    box-shadow: 0 4px 16px rgba(67,207,190,0.35);
+  }
+  .next-btn-ghost {
+    background: var(--card);
+    color: var(--text-sub);
+    border: 2px solid var(--border);
+  }
+
+  /* ===== EXAMPLE CARD ===== */
+  .example-card {
+    background: #F0F4FF;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    border-left: 3px solid var(--primary);
+  }
+  .example-card .ex-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .example-card p { font-size: 14px; line-height: 1.7; }
+
+  /* ===== NEXT STEPS PAGE ===== */
+  .next-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .next-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .next-card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .next-card-text strong { display: block; font-size: 16px; margin-bottom: 4px; }
+  .next-card-text span { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
+
+  /* ===== ANIMATIONS ===== */
+  .page.active { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== UTILS ===== */
+  .text-center { text-align: center; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-0 { margin-bottom: 0; }
+  .color-sub { color: var(--text-sub); font-size: 13px; }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-selected {
+    background: #E8F5E9;
+    color: #2E7D32;
+    border: 1px solid #A5D6A7;
+  }
+
+  /* ===== SCROLL ===== */
+  html { scroll-behavior: smooth; }
+
+  @media (max-width: 380px) {
+    .type-compare { grid-template-columns: 1fr; }
+    .door-title { font-size: 26px; }
+    .result-type { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="app-header" id="appHeader">
+  <div class="app-header-inner">
+    <span class="app-logo">🚪 MBTIの4つの扉</span>
+    <span class="step-indicator" id="stepIndicator"></span>
+  </div>
+</div>
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<!-- ========== PAGE 0: TOP ========== -->
+<div class="page active" id="page-0">
+  <div class="hero">
+    <div class="hero-icon">🚪</div>
+    <h1>MBTIの<br>4つの扉</h1>
+    <p>読みながら、自分を仮で整理できる<br>MBTI入門アプリ</p>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span>このアプリでできること</div>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <div class="feature-icon" style="background:#EEF0FF;">📖</div>
+          <div>MBTIの4つの軸を<strong>やさしく・丁寧に</strong>学べる</div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon" style="background:#E8FBF9;">🤔</div>
+          <div>ミニ質問で<strong>自分の傾向を仮で整理</strong>できる</div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon" style="background:#F4ECFF;">📝</div>
+          <div>4軸の選択結果が<strong>まとめページ</strong>に表示される</div>
+        </li>
+        <li class="feature-item">
+          <div class="feature-icon" style="background:#FFF1E0;">⚠️</div>
+          <div>よくある<strong>誤解や思い込み</strong>を解消できる</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🗺</span>進み方</div>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num">1</span>
+          <span>このアプリの見方を読む</span>
+        </li>
+        <li class="step-item">
+          <span class="step-num">2</span>
+          <span>第1〜4の扉を順番に進む</span>
+        </li>
+        <li class="step-item">
+          <span class="step-num">3</span>
+          <span>各扉でミニ質問に答え、仮選択する</span>
+        </li>
+        <li class="step-item">
+          <span class="step-num">4</span>
+          <span>仮まとめページで結果を確認する</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">⚠️ はじめに確認</div>
+      <p>このアプリは<strong>確定診断ではありません</strong>。読みながら「仮の整理」をするための入門コンテンツです。タイプに縛られすぎず、自分を理解するヒントとして活用してください。</p>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-single nav-btn-next" onclick="goTo(1)">アプリの見方を読む →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 1: GUIDE ========== -->
+<div class="page" id="page-1">
+  <div class="door-header">
+    <div class="door-badge">はじめに</div>
+    <div class="door-title" style="font-size:24px; letter-spacing:1px;">このアプリの見方</div>
+    <div class="door-subtitle">読む前にチェック</div>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="card-title"><span class="icon">🧭</span>4つの扉って何？</div>
+      <p style="font-size:14px;line-height:1.8;color:var(--text-sub);">MBTIは4つの軸（二択）でできています。それぞれを「扉」に例えて、一つずつ開きながら自分の傾向を探っていきます。</p>
+      <hr class="divider">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <span style="font-size:20px;">🔵</span><div><strong>第1の扉 E/I</strong> — エネルギーの方向性</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <span style="font-size:20px;">🟢</span><div><strong>第2の扉 S/N</strong> — 情報の受け取り方</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <span style="font-size:20px;">🔴</span><div><strong>第3の扉 T/F</strong> — 判断・結論の出し方</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <span style="font-size:20px;">🟡</span><div><strong>第4の扉 J/P</strong> — 外界への接し方</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>各扉の読み方</div>
+      <div>
+        <div class="guide-item">
+          <div class="guide-num">1</div>
+          <div class="guide-text">
+            <strong>両タイプの説明を読む</strong>
+            <span>どちらにも良し悪しはありません。どちらに「なんとなく近いかな」と感じるかに注目してください。</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">2</div>
+          <div class="guide-text">
+            <strong>よくある誤解を確認する</strong>
+            <span>思い込みで選ぶのを防ぐために、誤解の解消セクションを必ず読んでください。</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">3</div>
+          <div class="guide-text">
+            <strong>ミニ質問に答える</strong>
+            <span>「どちらが自然か」「どちらが落ち着くか」の感覚で選んでください。理想ではなく、普段の自分で。</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <div class="guide-num">4</div>
+          <div class="guide-text">
+            <strong>仮選択ボタンを押す</strong>
+            <span>まだ迷うを選んでも大丈夫です。仮の整理なので、気軽に選んでください。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">💬 大切なポイント</div>
+      <p>「普段の自分」で選んでください。<br>「理想の自分」「なりたい自分」で選ぶと、本来の傾向が見えにくくなることがあります。</p>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(0)">← 戻る</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(2)">第1の扉へ →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 2: DOOR 1 E/I ========== -->
+<div class="page" id="page-2">
+  <div class="door-header">
+    <div class="door-badge">第1の扉 / 全4扉</div>
+    <div class="door-title" style="background:linear-gradient(135deg,var(--e-color),var(--i-color));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">E / I</div>
+    <div class="door-subtitle">エネルギーの方向性</div>
+  </div>
+  <div class="container">
+    <div class="type-compare">
+      <div class="type-box type-e">
+        <span class="type-letter">E</span>
+        <div class="type-name">外向 / Extraversion</div>
+        <div class="type-desc">外の世界（人・出来事・環境）との関わりの中でエネルギーが活性化しやすい傾向があります。話しながら考えを整理したり、外の刺激から活力を得やすいようです。</div>
+      </div>
+      <div class="type-box type-i">
+        <span class="type-letter">I</span>
+        <div class="type-name">内向 / Introversion</div>
+        <div class="type-desc">内側の世界（考え・感情・内省）に向かうことでエネルギーが充電されやすい傾向があります。一人の静かな時間で整理や回復をしやすいようです。</div>
+      </div>
+    </div>
+
+    <div class="accordion" id="acc-ei-1">
+      <div class="accordion-header" onclick="toggleAccordion('acc-ei-1')">
+        <span>📖 もう少し詳しく読む</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <div class="accordion-inner">
+          <p><strong>Eの傾向</strong>：人と話すことで思考が整理されやすく、社交的な場で活力を得やすい傾向があります。一人でいると少し物足りなく感じることもあるかもしれません。</p>
+          <p><strong>Iの傾向</strong>：一人で考える時間が大切で、会話や社交の後に「回復の時間」が必要になりやすい傾向があります。一人の時間が充電のように感じられることが多いようです。</p>
+          <p><strong>大切なポイント</strong>：EもIも「エネルギーの充電方法の違い」です。どちらが良い・悪いということはありません。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-label">具体例</div>
+      <p><strong>グループ作業のあと：</strong><br>Eは「楽しかった！もっとやりたい」と感じやすく、Iは「疲れた、少し一人になりたい」と感じやすい傾向があります。</p>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">⚠️ よくある誤解</div>
+      <p><strong>「内向＝暗い・人見知り」「外向＝明るい・にぎやか」ではありません。</strong><br><br>
+      明るくておしゃべりなIもいます。静かで口数が少ないEもいます。「明るいから自分はE」と決めつけず、「エネルギーをどこで充電するか」に注目してみてください。</p>
+    </div>
+
+    <div class="question-section">
+      <div class="question-title">🙋 ミニ質問 — どちらが自然ですか？</div>
+      <div id="questions-ei"></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-title">✦ 3行まとめ</div>
+      <ul class="summary-lines">
+        <li>Iは内側で整理し、静かな時間で充電しやすい</li>
+        <li>Eは外側との関わりの中で活性化しやすい</li>
+        <li>明るい・暗いの違いではなく、充電方法の違い</li>
+      </ul>
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-title">今のあなたの仮選択</div>
+      <div class="choice-buttons" id="choice-ei"></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(1)">← 前へ</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(3)">第2の扉へ →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 3: DOOR 2 S/N ========== -->
+<div class="page" id="page-3">
+  <div class="door-header">
+    <div class="door-badge">第2の扉 / 全4扉</div>
+    <div class="door-title" style="background:linear-gradient(135deg,var(--s-color),var(--n-color));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">S / N</div>
+    <div class="door-subtitle">情報の受け取り方</div>
+  </div>
+  <div class="container">
+    <div class="type-compare">
+      <div class="type-box type-s">
+        <span class="type-letter">S</span>
+        <div class="type-name">感覚 / Sensing</div>
+        <div class="type-desc">五感で捉えられる具体的な情報・事実・データ・再現性を重視しやすい傾向があります。「今ここ」にある現実に注目しやすいようです。</div>
+      </div>
+      <div class="type-box type-n">
+        <span class="type-letter">N</span>
+        <div class="type-name">直感 / iNtuition</div>
+        <div class="type-desc">意味・可能性・パターン・抽象的なつながりを重視しやすい傾向があります。「これが示す意味は何か」「全体像はどうか」を探りやすいようです。</div>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-label">具体例：時計を見たとき</div>
+      <p><strong>Sの視点：</strong>材質は何か、部品の構造はどうか、何時何分か<br>
+      <strong>Nの視点：</strong>この時計の歴史は？ 誰が作ったのか？ 時間とは何を意味するのか</p>
+    </div>
+
+    <div class="accordion" id="acc-sn-1">
+      <div class="accordion-header" onclick="toggleAccordion('acc-sn-1')">
+        <span>📖 もう少し詳しく読む</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <div class="accordion-inner">
+          <p><strong>Sの傾向</strong>：「実際に起きていること」「証明できること」「手順・細部」を大切にしやすい傾向があります。信頼性や再現性を重視することが多いようです。</p>
+          <p><strong>Nの傾向</strong>：「この先どうなるか」「この出来事の意味は何か」「全体を貫くパターンは」に興味を持ちやすい傾向があります。インスピレーションやアイデアの発想が活発なことが多いようです。</p>
+          <p><strong>大切なポイント</strong>：S/Nは頭の良し悪しとは関係ありません。認識の方向性の違いです。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">⚠️ よくある誤解</div>
+      <p><strong>「S＝想像力がない」「N＝現実離れしている」ではありません。</strong><br><br>
+      Sでも豊かな創造力を持つ人はたくさんいます。Nでも現実的に行動できる人はいます。「何に自然と注目するか」の傾向の違いであって、能力の違いではありません。</p>
+    </div>
+
+    <div class="question-section">
+      <div class="question-title">🙋 ミニ質問 — どちらが自然ですか？</div>
+      <div id="questions-sn"></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-title">✦ 3行まとめ</div>
+      <ul class="summary-lines">
+        <li>Sは具体的な事実・データ・現実を重視しやすい</li>
+        <li>Nは意味・可能性・全体パターンを重視しやすい</li>
+        <li>現実的か想像的かの単純な話ではない</li>
+      </ul>
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-title">今のあなたの仮選択</div>
+      <div class="choice-buttons" id="choice-sn"></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(2)">← 前へ</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(4)">第3の扉へ →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 4: DOOR 3 T/F ========== -->
+<div class="page" id="page-4">
+  <div class="door-header">
+    <div class="door-badge">第3の扉 / 全4扉</div>
+    <div class="door-title" style="background:linear-gradient(135deg,var(--t-color),var(--f-color));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">T / F</div>
+    <div class="door-subtitle">判断・結論の出し方</div>
+  </div>
+  <div class="container">
+    <div class="type-compare">
+      <div class="type-box type-t">
+        <span class="type-letter">T</span>
+        <div class="type-name">思考 / Thinking</div>
+        <div class="type-desc">合理性・因果関係・効率・ゴールへの整合性を基準に判断しやすい傾向があります。「筋が通っているか」「論理的に正しいか」を重視しやすいようです。</div>
+      </div>
+      <div class="type-box type-f">
+        <span class="type-letter">F</span>
+        <div class="type-name">感情 / Feeling</div>
+        <div class="type-desc">価値観・信念・人への影響・心の納得を基準に判断しやすい傾向があります。「人にとって大切か」「自分の心が納得するか」を重視しやすいようです。</div>
+      </div>
+    </div>
+
+    <div class="accordion" id="acc-tf-1">
+      <div class="accordion-header" onclick="toggleAccordion('acc-tf-1')">
+        <span>📖 もう少し詳しく読む</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <div class="accordion-inner">
+          <p><strong>Tの傾向</strong>：判断する際に「論理的に矛盾はないか」「効率はよいか」「目標に向かって正しい選択か」を自然と確認しやすい傾向があります。客観的な視点を大切にすることが多いようです。</p>
+          <p><strong>Fの傾向</strong>：判断する際に「この人は大丈夫か」「自分の信念に反していないか」「心から納得できるか」を自然と確認しやすい傾向があります。価値観や人間関係を大切にすることが多いようです。</p>
+          <p><strong>重要：情動とFは別物です</strong>：「すぐ泣く」「感情的になりやすい」は情動の話であり、T/Fの判断基準とは別の話です。感情的に見えてもTの人もいますし、冷静に見えてもFの人もいます。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-label">具体例：チームの意思決定で</div>
+      <p><strong>Tの視点：</strong>「データ的にはAが正解。感情的に辛いのはわかるが、合理的にAを選ぶべきだ」<br>
+      <strong>Fの視点：</strong>「データはAを示しているが、チームが心から納得できるBを選んだほうが長期的にうまくいく」</p>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">⚠️ よくある誤解</div>
+      <p><strong>「T＝冷たい」「F＝すぐ泣く・感情的」ではありません。</strong><br><br>
+      Tでも思いやりがあり、人を大切にする人はたくさんいます。「すぐ泣く」「怒りやすい」は情動反応の話であり、Fとは関係ありません。FだからIQが低い、なんてこともまったくありません。</p>
+    </div>
+
+    <div class="question-section">
+      <div class="question-title">🙋 ミニ質問 — どちらが自然ですか？</div>
+      <div id="questions-tf"></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-title">✦ 3行まとめ</div>
+      <ul class="summary-lines">
+        <li>Tは論理・整合性・効率を判断基準にしやすい</li>
+        <li>Fは価値観・信念・人への影響を判断基準にしやすい</li>
+        <li>冷たい・優しいの違いではなく判断軸の違い</li>
+      </ul>
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-title">今のあなたの仮選択</div>
+      <div class="choice-buttons" id="choice-tf"></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(3)">← 前へ</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(5)">第4の扉へ →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 5: DOOR 4 J/P ========== -->
+<div class="page" id="page-5">
+  <div class="door-header">
+    <div class="door-badge">第4の扉 / 全4扉</div>
+    <div class="door-title" style="background:linear-gradient(135deg,var(--j-color),var(--p-color));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">J / P</div>
+    <div class="door-subtitle">外界への接し方</div>
+  </div>
+  <div class="container">
+    <div class="type-compare">
+      <div class="type-box type-j">
+        <span class="type-letter">J</span>
+        <div class="type-name">判断 / Judging</div>
+        <div class="type-desc">予定・関係・話題をなるべく早めに確定させたい傾向があります。「決まっていること」「形が見えること」が安心につながりやすいようです。</div>
+      </div>
+      <div class="type-box type-p">
+        <span class="type-letter">P</span>
+        <div class="type-name">知覚 / Perceiving</div>
+        <div class="type-desc">可能性・選択肢・代替案をできるだけ残しておきたい傾向があります。「まだ決めなくていい」「柔軟に動ける」ことが安心につながりやすいようです。</div>
+      </div>
+    </div>
+
+    <div class="accordion" id="acc-jp-1">
+      <div class="accordion-header" onclick="toggleAccordion('acc-jp-1')">
+        <span>📖 具体例をもっと見る</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <div class="accordion-inner">
+          <p><strong>旅行の計画：</strong>Jは「ホテルも移動手段も早めに決めると安心」、Pは「現地でその時の気分で決めたい、ガチガチに決めると窮屈」と感じやすい傾向があります。</p>
+          <p><strong>夏休みの宿題：</strong>Jは「早めに終わらせて残りをゆっくり過ごしたい」、Pは「締め切り前に一気にやるほうが集中できる」という傾向があります。</p>
+          <p><strong>恋愛関係：</strong>Jは「付き合っているのか、ただの友達なのかはっきりさせたい」、Pは「今いい感じならそれでいい、ラベルにこだわらなくていい」という傾向があります。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="misconception">
+      <div class="mis-title">⚠️ よくある誤解</div>
+      <p><strong>「J＝真面目・几帳面」「P＝だらしない・ルーズ」ではありません。</strong><br><br>
+      Pでも責任感が強く、締め切りをしっかり守る人はいます。Jでも融通が利く人もいます。「形を決めると安心するか、選択肢を残すと安心するか」という外界への接し方の違いです。</p>
+    </div>
+
+    <div class="question-section">
+      <div class="question-title">🙋 ミニ質問 — どちらが自然ですか？</div>
+      <div id="questions-jp"></div>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-title">✦ 3行まとめ</div>
+      <ul class="summary-lines">
+        <li>Jは早めに形を決めると安心しやすい傾向がある</li>
+        <li>Pは選択肢を残して柔軟に動きやすい傾向がある</li>
+        <li>真面目かだらしないかの違いではない</li>
+      </ul>
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-title">今のあなたの仮選択</div>
+      <div class="choice-buttons" id="choice-jp"></div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(4)">← 前へ</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(6)">仮まとめを見る →</button>
+  </div>
+</div>
+
+<!-- ========== PAGE 6: SUMMARY ========== -->
+<div class="page" id="page-6">
+  <div class="door-header">
+    <div class="door-badge">仮まとめ</div>
+    <div class="door-title" style="font-size:22px;letter-spacing:1px;">あなたの仮タイプ</div>
+    <div class="door-subtitle">あくまで仮説です</div>
+  </div>
+  <div class="container">
+    <div class="result-display">
+      <span class="result-type" id="resultType">????</span>
+      <div class="result-label">今のあなたは<br><strong id="resultLabel">——</strong><br>寄りかもしれません</div>
+    </div>
+
+    <div class="result-axes" id="resultAxes"></div>
+
+    <div class="caution-card">
+      <div class="cau-title">⚠️ 読む前に確認</div>
+      <ul>
+        <li>これは確定診断ではなく、仮の整理です</li>
+        <li>「理想の自分」で選んでいなかったか振り返ってみてください</li>
+        <li>タイプに縛られすぎず、ヒントとして使いましょう</li>
+        <li>同じタイプでも個人差は大きくあります</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔍</span>各軸の仮選択結果</div>
+      <div id="axisDetails"></div>
+    </div>
+  </div>
+  <div class="next-buttons">
+    <button class="next-btn next-btn-primary" onclick="goTo(7)">
+      <span>次のステップを見る</span>
+      <span>→</span>
+    </button>
+    <button class="next-btn next-btn-ghost" onclick="goTo(0)">
+      <span>最初からやり直す</span>
+      <span>↺</span>
+    </button>
+  </div>
+</div>
+
+<!-- ========== PAGE 7: NEXT STEPS ========== -->
+<div class="page" id="page-7">
+  <div class="door-header">
+    <div class="door-badge">次へ進む</div>
+    <div class="door-title" style="font-size:22px;letter-spacing:1px;">次のステップ</div>
+    <div class="door-subtitle">さらに理解を深めるために</div>
+  </div>
+  <div class="container">
+    <div class="card" style="background:linear-gradient(135deg,#EEF0FF,#E8FBF9);">
+      <p style="font-size:14px;line-height:1.8;text-align:center;color:var(--text-sub);">4つの扉を読み終えました。<br>仮タイプをもとに、次の探索に進みましょう。</p>
+    </div>
+
+    <div class="next-grid">
+      <div class="next-card">
+        <div class="next-card-icon" style="background:#EEF0FF;">🔬</div>
+        <div class="next-card-text">
+          <strong>16タイプを詳しく調べる</strong>
+          <span>仮タイプに近い16タイプの説明を読んでみましょう。「これは自分っぽい」「これは違う」という感覚を大切に。</span>
+        </div>
+      </div>
+      <div class="next-card">
+        <div class="next-card-icon" style="background:#E8FBF9;">🧠</div>
+        <div class="next-card-text">
+          <strong>心理機能を学ぶ</strong>
+          <span>MBTIはタイプの4文字の裏に「心理機能」という仕組みがあります。それを学ぶと自分のことがより深くわかります。</span>
+        </div>
+      </div>
+      <div class="next-card">
+        <div class="next-card-icon" style="background:#FFF4EC;">📔</div>
+        <div class="next-card-text">
+          <strong>日常の観察を続ける</strong>
+          <span>「このとき自分はどう感じた？」「なぜこの判断をした？」と日常的に観察することが、タイプ理解の最大の近道です。</span>
+        </div>
+      </div>
+      <div class="next-card">
+        <div class="next-card-icon" style="background:#F4ECFF;">💬</div>
+        <div class="next-card-text">
+          <strong>他者と比較してみる</strong>
+          <span>自分と違うタイプの人の話を聞くと、「なるほど、自分はそう感じなかった」という発見が生まれやすいです。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="misconception" style="margin-top:16px;">
+      <div class="mis-title">💬 最後に</div>
+      <p>MBTIはあなたを「箱に入れる」ものではありません。自分の傾向を理解し、他者との違いに寛容になるためのツールです。タイプは変わることもあります。仮説として軽やかに使いましょう。</p>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn nav-btn-prev" onclick="goTo(6)">← まとめに戻る</button>
+    <button class="nav-btn nav-btn-next" onclick="goTo(0)">最初から ↺</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const state = {
+  currentPage: 0,
+  choices: { ei: null, sn: null, tf: null, jp: null },
+  questions: {
+    ei: [
+      { text: '一人の時間があると、なんとなく回復した気分になりやすい', side: 'I' },
+      { text: '人と話したり関わったりすると、元気が出やすい', side: 'E' },
+      { text: '考えをまとめるとき、まず自分の内側で整理したい', side: 'I' },
+      { text: '考えをまとめるとき、誰かに話しながら整理したい', side: 'E' },
+    ],
+    sn: [
+      { text: '情報を見るとき、事実や根拠が気になりやすい', side: 'S' },
+      { text: '情報を見るとき、それが持つ意味や可能性が気になりやすい', side: 'N' },
+      { text: '細かい部分や具体的な詳細をしっかり見たい', side: 'S' },
+      { text: '全体のパターンやつながりを把握したい', side: 'N' },
+    ],
+    tf: [
+      { text: '判断するとき、筋が通っているかどうかが気になりやすい', side: 'T' },
+      { text: '判断するとき、自分の心が納得するかどうかが気になりやすい', side: 'F' },
+      { text: '物事を効率よく進められるかが気になりやすい', side: 'T' },
+      { text: '人にとって大事なことかどうかが気になりやすい', side: 'F' },
+    ],
+    jp: [
+      { text: '予定を早めに決めると、なんとなく安心しやすい', side: 'J' },
+      { text: 'ギリギリまで選択肢を残しておきたい気持ちがある', side: 'P' },
+      { text: '関係や状況をはっきりさせたいと感じやすい', side: 'J' },
+      { text: 'その時々に応じて決められればそれでいいと感じやすい', side: 'P' },
+    ]
+  },
+  questionSelections: { ei: {}, sn: {}, tf: {}, jp: {} }
+};
+
+const TOTAL_PAGES = 8;
+const PROGRESS_STEPS = [0, 10, 22, 36, 52, 68, 84, 100];
+const STEP_LABELS = ['', '', '第1の扉 / 全4扉', '第2の扉 / 全4扉', '第3の扉 / 全4扉', '第4の扉 / 全4扉', '仮まとめ', '次のステップ'];
+
+const AXIS_INFO = {
+  ei: {
+    a: 'I', b: 'E', undecided: '?',
+    labels: { I: '内向 (I)', E: '外向 (E)', undecided: '迷い中' },
+    colors: { I: 'var(--i-color)', E: 'var(--e-color)', undecided: 'var(--text-sub)' },
+    name: 'エネルギーの方向性'
+  },
+  sn: {
+    a: 'S', b: 'N', undecided: '?',
+    labels: { S: '感覚 (S)', N: '直感 (N)', undecided: '迷い中' },
+    colors: { S: 'var(--s-color)', N: 'var(--n-color)', undecided: 'var(--text-sub)' },
+    name: '情報の受け取り方'
+  },
+  tf: {
+    a: 'T', b: 'F', undecided: '?',
+    labels: { T: '思考 (T)', F: '感情 (F)', undecided: '迷い中' },
+    colors: { T: 'var(--t-color)', F: 'var(--f-color)', undecided: 'var(--text-sub)' },
+    name: '判断・結論の出し方'
+  },
+  jp: {
+    a: 'J', b: 'P', undecided: '?',
+    labels: { J: '判断 (J)', P: '知覚 (P)', undecided: '迷い中' },
+    colors: { J: 'var(--j-color)', P: 'var(--p-color)', undecided: 'var(--text-sub)' },
+    name: '外界への接し方'
+  }
+};
+
+// ===== INIT =====
+function init() {
+  loadFromStorage();
+  renderQuestions('ei', 'questions-ei');
+  renderQuestions('sn', 'questions-sn');
+  renderQuestions('tf', 'questions-tf');
+  renderQuestions('jp', 'questions-jp');
+  renderChoiceButtons('ei', 'choice-ei', [
+    { label: 'I寄りかも', value: 'I', cls: 'btn-i', letter: 'I' },
+    { label: 'E寄りかも', value: 'E', cls: 'btn-e', letter: 'E' },
+    { label: 'まだ迷う', value: 'undecided', cls: 'btn-undecided', letter: '？' },
+  ]);
+  renderChoiceButtons('sn', 'choice-sn', [
+    { label: 'S寄りかも', value: 'S', cls: 'btn-s', letter: 'S' },
+    { label: 'N寄りかも', value: 'N', cls: 'btn-n', letter: 'N' },
+    { label: 'まだ迷う', value: 'undecided', cls: 'btn-undecided', letter: '？' },
+  ]);
+  renderChoiceButtons('tf', 'choice-tf', [
+    { label: 'T寄りかも', value: 'T', cls: 'btn-t', letter: 'T' },
+    { label: 'F寄りかも', value: 'F', cls: 'btn-f', letter: 'F' },
+    { label: 'まだ迷う', value: 'undecided', cls: 'btn-undecided', letter: '？' },
+  ]);
+  renderChoiceButtons('jp', 'choice-jp', [
+    { label: 'J寄りかも', value: 'J', cls: 'btn-j', letter: 'J' },
+    { label: 'P寄りかも', value: 'P', cls: 'btn-p', letter: 'P' },
+    { label: 'まだ迷う', value: 'undecided', cls: 'btn-undecided', letter: '？' },
+  ]);
+  updateHeader();
+}
+
+// ===== NAVIGATION =====
+function goTo(pageIndex) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageIndex).classList.add('active');
+  state.currentPage = pageIndex;
+  updateHeader();
+  if (pageIndex === 6) renderSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  saveToStorage();
+}
+
+function updateHeader() {
+  const p = state.currentPage;
+  document.getElementById('stepIndicator').textContent = STEP_LABELS[p] || '';
+  document.getElementById('progressFill').style.width = PROGRESS_STEPS[p] + '%';
+}
+
+// ===== QUESTIONS =====
+function renderQuestions(axis, containerId) {
+  const container = document.getElementById(containerId);
+  const qs = state.questions[axis];
+  container.innerHTML = '';
+  qs.forEach((q, i) => {
+    const sel = state.questionSelections[axis][i];
+    const div = document.createElement('div');
+    div.className = 'question-item' + (sel ? ' selected-a' : '');
+    div.innerHTML = `
+      <div class="q-radio"></div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-tag ${sel ? 'q-tag-a' : ''}">${q.side}</div>
+    `;
+    div.addEventListener('click', () => {
+      if (state.questionSelections[axis][i] === i) {
+        delete state.questionSelections[axis][i];
+      } else {
+        state.questionSelections[axis][i] = i;
+      }
+      renderQuestions(axis, containerId);
+      saveToStorage();
+    });
+    if (sel !== undefined) {
+      div.classList.add('selected-a');
+    }
+    container.appendChild(div);
+  });
+}
+
+// ===== CHOICE BUTTONS =====
+function renderChoiceButtons(axis, containerId, options) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    const isSelected = state.choices[axis] === opt.value;
+    btn.className = `choice-btn ${opt.cls}${isSelected ? ' selected' : ''}`;
+    btn.innerHTML = `
+      <span class="btn-letter">${opt.letter}</span>
+      <span>${opt.label}</span>
+      <span class="btn-check"></span>
+    `;
+    btn.addEventListener('click', () => {
+      state.choices[axis] = opt.value;
+      renderChoiceButtons(axis, containerId, options);
+      saveToStorage();
+    });
+    container.appendChild(btn);
+  });
+}
+
+// ===== SUMMARY =====
+function renderSummary() {
+  const c = state.choices;
+  const letters = ['ei', 'sn', 'tf', 'jp'].map(ax => {
+    const v = c[ax];
+    if (!v || v === 'undecided') return '?';
+    return v;
+  });
+  const typeStr = letters.join('');
+  document.getElementById('resultType').textContent = typeStr;
+
+  const hasUndecided = letters.includes('?');
+  if (hasUndecided) {
+    document.getElementById('resultLabel').textContent = typeStr.replace(/\?/g, '?') + ' (一部未選択あり)';
+  } else {
+    document.getElementById('resultLabel').textContent = typeStr;
+  }
+
+  // Axes grid
+  const axesHtml = ['ei','sn','tf','jp'].map(ax => {
+    const info = AXIS_INFO[ax];
+    const v = c[ax] || 'undecided';
+    const color = info.colors[v] || 'var(--text-sub)';
+    const label = info.labels[v] || '未選択';
+    const letter = v === 'undecided' ? '?' : v;
+    return `
+      <div class="result-axis">
+        <div class="ax-label">${info.name}</div>
+        <div class="ax-value" style="color:${color}">${letter}</div>
+        <div class="ax-name" style="color:${color}">${label}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('resultAxes').innerHTML = axesHtml;
+
+  // Details
+  const axisNames = { ei: 'E / I', sn: 'S / N', tf: 'T / F', jp: 'J / P' };
+  const axisDescs = {
+    ei: 'エネルギーの方向性',
+    sn: '情報の受け取り方',
+    tf: '判断・結論の出し方',
+    jp: '外界への接し方'
+  };
+  const detailsHtml = ['ei','sn','tf','jp'].map(ax => {
+    const info = AXIS_INFO[ax];
+    const v = c[ax] || 'undecided';
+    const color = info.colors[v] || 'var(--text-sub)';
+    const label = info.labels[v] || '未選択';
+    const badge = v !== 'undecided' ? `<span class="badge badge-selected">✓ ${label}</span>` : `<span class="badge" style="background:#F5F5F5;color:var(--text-sub);border:1px solid var(--border);">迷い中</span>`;
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-weight:700;font-size:15px;color:${color}">${axisNames[ax]}</div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${axisDescs[ax]}</div>
+        </div>
+        ${badge}
+      </div>
+    `;
+  }).join('');
+  document.getElementById('axisDetails').innerHTML = detailsHtml;
+}
+
+// ===== ACCORDION =====
+function toggleAccordion(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+// ===== STORAGE =====
+function saveToStorage() {
+  try {
+    localStorage.setItem('mbti_doors_state', JSON.stringify({
+      choices: state.choices,
+      questionSelections: state.questionSelections,
+      currentPage: state.currentPage
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem('mbti_doors_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.choices) state.choices = { ...state.choices, ...parsed.choices };
+      if (parsed.questionSelections) state.questionSelections = { ...state.questionSelections, ...parsed.questionSelections };
+    }
+  } catch(e) {}
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
